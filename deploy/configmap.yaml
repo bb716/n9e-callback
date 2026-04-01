@@ -1,0 +1,77 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: n9e-callback
+  namespace: devops
+data:
+  config.yaml: |
+    server:
+      listen:
+        host: "0.0.0.0"
+        port: "8080"
+      # api_key: "QPZXkYDY2cXG1vRKfIpwdqzBOpf4G1Zy"
+
+      log:
+        level: "info"
+        error_path: "/dev/stderr"
+        access_path: "/dev/stdout"
+        max_size: 100
+        max_age: 30
+        max_backups: 5
+        compress: true
+        local_time: true
+        json_format: true 
+
+      # prometheus:
+        # enabled: false
+        # path: "/metrics"
+
+      # sentry:
+        # enabled: false
+
+      # Not used
+      jwt:
+        secret: "secret" 
+        expired: 3600 # seconds
+
+      cors:
+        enabled: false
+        allow_origins: "*"
+        allow_methods: "GET,POST,PUT,DELETE"
+        allow_headers: "Content-Type,Authorization"
+        expose_headers: "Content-Type,Authorization"
+        allow_credentials: false
+        max_age: 0
+
+      fiber_config:
+        app_name: "n9e-callback"
+        body_limit: 409600
+        concurrency: 1000
+        network: "tcp"
+        prefork: false
+        read_buffer_size: 4096
+        read_timeout: 5000
+        write_buffer_size: 4096
+        write_timeout: 30000
+        idle_timeout: 120
+        disable_keepalive: false
+
+    channel_providers:
+      wecom:
+        enabled: true # Not used
+        default_key: xxx
+        timeout: 5
+
+      voice:
+        enabled: true # Not used
+        tencent:
+          secret_id: xxx
+          secret_key: xxxx
+          voice_sdk_appid: xxx
+          template_id: xxx
+          region: xxx
+        ali:
+          secret_id: xxx
+          secret_key: xxxx
+          tts_code: xxx
+          region: xxxx

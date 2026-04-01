@@ -1,0 +1,67 @@
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: n9e-callback
+  namespace: devops
+  annotations:
+    reloader.stakater.com/auto: "true"
+spec:
+  selector:
+    matchLabels:
+      app: n9e-callback
+  replicas: 2
+  template:
+    metadata:
+      labels:
+        app: n9e-callback
+    spec:
+      containers:
+      - name: n9e-callback
+        image: xxx/n9e-callback:0.0.1
+        env:
+        - name: POD_NAMESPACE
+          valueFrom:
+            fieldRef:
+              fieldPath: metadata.namespace
+        - name: POD
+          valueFrom:
+            fieldRef:
+              fieldPath: metadata.name
+        ports:
+        - containerPort: 8080
+        volumeMounts:
+          - mountPath: /app/conf
+            name: config
+          - mountPath: /etc/localtime
+            name: localtime
+        resources:
+          limits:
+            cpu: 2
+            memory: 2Gi
+          requests:
+            cpu: 100m
+            memory: 100Mi
+      volumes:
+      - name: config
+        configMap:
+          name: n9e-callback
+          items:
+          - key: config.yaml
+            path: config.yaml
+      - hostPath:
+          path: /etc/localtime
+        name: localtime
+---
+kind: Service
+apiVersion: v1
+metadata:
+  name: n9e-callback
+  namespace: devops
+spec:
+  selector:
+    app: n9e-callback
+  ports:
+  - protocol: TCP
+    port: 8080
+    targetPort: 8080
